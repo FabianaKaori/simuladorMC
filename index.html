@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Comissão</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">MC</div>
+      <div>
+        <h1>Simulador de Comissão</h1>
+        <p class="subtitle">Monte Carlo · Cálculo de comissionamento</p>
+      </div>
+    </div>
+    <nav class="role-switch" id="roleSwitch" role="tablist">
+      <button class="role-btn active" data-role="rodoviario">Gerente Rodoviário</button>
+      <button class="role-btn" data-role="urbano">Gerente Urbano</button>
+      <button class="role-btn" data-role="frentista">Frentista</button>
+      <button class="role-btn" data-role="caixa">Atendente de Caixa</button>
+      <button class="role-btn" data-role="gerente-loja">Supervisor / Gerente de Loja</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ===================== GERENTE RODOVIÁRIO ===================== -->
+    <section class="role-section active" data-role="rodoviario">
+      <div class="section-head">
+        <h2>Gerente Rodoviário</h2>
+      </div>
+
+      <div class="grid one">
+        <fieldset class="card">
+          <legend>Dados do colaborador</legend>
+          <label>Salário base (R$)
+            <input type="number" id="rod_salario" min="0" step="0.01" value="0" />
+          </label>
+          <label class="switch-row">
+            <span>A unidade vende gasolina aditivada ou etanol aditivado?</span>
+            <label class="switch">
+              <input type="checkbox" id="rod_aditivado" />
+              <span class="slider"></span>
+            </label>
+          </label>
+          <div class="weights-info" id="rod_pesos"></div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Detrator (NPS)</legend>
+          <label class="switch-row">
+            <span>Possui NPS?</span>
+            <label class="switch">
+              <input type="checkbox" id="rod_nps_ativo" />
+              <span class="slider"></span>
+            </label>
+          </label>
+          <label>Nota do NPS da empresa
+            <input type="number" id="rod_nps" min="0" max="100" step="1" inputmode="numeric" value="0" disabled />
+          </label>
+          <p class="hint">Aplica penalidade sobre o <strong>total bruto</strong> da comissão.</p>
+        </fieldset>
+      </div>
+
+      <div class="grid one">
+        <fieldset class="card">
+          <legend>Lucro Bruto Combustível <span class="tag">30%</span></legend>
+          <div class="radio-group" data-faixa-config="pctFaixa">
+            <label class="radio"><input type="radio" name="rod_lb_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="rod_lb_faixa" value="1" /> Meta 1</label>
+            <label class="radio"><input type="radio" name="rod_lb_faixa" value="2" /> Meta 2</label>
+            <label class="radio"><input type="radio" name="rod_lb_faixa" value="3" /> Meta 3</label>
+          </div>
+          <div class="seg-out" id="out_rod_lb"></div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Volume Combustível <span class="tag">30%</span></legend>
+          <div class="radio-group" data-faixa-config="pctFaixa">
+            <label class="radio"><input type="radio" name="rod_vol_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="rod_vol_faixa" value="1" /> Meta 1</label>
+            <label class="radio"><input type="radio" name="rod_vol_faixa" value="2" /> Meta 2</label>
+            <label class="radio"><input type="radio" name="rod_vol_faixa" value="3" /> Meta 3</label>
+          </div>
+          <div class="seg-out" id="out_rod_vol"></div>
+        </fieldset>
+      </div>
+
+      <div class="grid one">
+        <fieldset class="card">
+          <legend>Faturamento Centro Automotivo <span class="tag" id="rod_ca_tag">10%</span></legend>
+          <div class="radio-group" data-faixa-config="pctFaixa">
+            <label class="radio"><input type="radio" name="rod_ca_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="rod_ca_faixa" value="1" /> Meta 1</label>
+            <label class="radio"><input type="radio" name="rod_ca_faixa" value="2" /> Meta 2</label>
+            <label class="radio"><input type="radio" name="rod_ca_faixa" value="3" /> Meta 3</label>
+          </div>
+          <div class="seg-out" id="out_rod_ca"></div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Ratio Arla <span class="tag" id="rod_arla_tag">10%</span></legend>
+          <div class="radio-group" data-faixa-config="pctFaixa">
+            <label class="radio"><input type="radio" name="rod_arla_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="rod_arla_faixa" value="1" /> Meta 1</label>
+            <label class="radio"><input type="radio" name="rod_arla_faixa" value="2" /> Meta 2</label>
+            <label class="radio"><input type="radio" name="rod_arla_faixa" value="3" /> Meta 3</label>
+          </div>
+          <div class="seg-out" id="out_rod_arla"></div>
+        </fieldset>
+      </div>
+
+      <div class="grid one">
+        <fieldset class="card">
+          <legend>Turnover <span class="tag">10%</span></legend>
+          <label>Bateu meta Turnover?
+            <select id="rod_turn">
+              <option value="nao">Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </label>
+          <div class="seg-out" id="out_rod_turn"></div>
+        </fieldset>
+
+        <fieldset class="card mix-only" id="rod_mix_card">
+          <legend>MIX Combustível <span class="tag" id="rod_mix_tag">10%</span></legend>
+          <p class="hint">Disponível apenas para postos com aditivado.</p>
+          <div class="radio-group">
+            <label class="radio"><input type="radio" name="rod_mix_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="rod_mix_faixa" value="1" /> Gatilho 1 (30%)</label>
+            <label class="radio"><input type="radio" name="rod_mix_faixa" value="2" /> Gatilho 2 (35%)</label>
+            <label class="radio"><input type="radio" name="rod_mix_faixa" value="3" /> Gatilho 3 (45%)</label>
+          </div>
+          <div class="seg-out" id="out_rod_mix"></div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- ===================== GERENTE URBANO ===================== -->
+    <section class="role-section" data-role="urbano">
+      <div class="section-head">
+        <h2>Gerente Urbano</h2>
+      </div>
+
+      <div class="grid one">
+        <fieldset class="card">
+          <legend>Dados do colaborador</legend>
+          <label>Salário base (R$)
+            <input type="number" id="urb_salario" min="0" step="0.01" value="0" />
+          </label>
+          <label class="switch-row">
+            <span>A unidade vende gasolina aditivada ou etanol aditivado?</span>
+            <label class="switch">
+              <input type="checkbox" id="urb_aditivado" />
+              <span class="slider"></span>
+            </label>
+          </label>
+          <div class="weights-info" id="urb_pesos"></div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Detrator (NPS)</legend>
+          <label class="switch-row">
+            <span>Possui NPS?</span>
+            <label class="switch">
+              <input type="checkbox" id="urb_nps_ativo" />
+              <span class="slider"></span>
+            </label>
+          </label>
+          <label>Nota do NPS da empresa
+            <input type="number" id="urb_nps" min="0" max="100" step="1" inputmode="numeric" value="0" disabled />
+          </label>
+          <p class="hint">Aplica penalidade sobre o <strong>total bruto</strong> da comissão.</p>
+        </fieldset>
+      </div>
+
+      <div class="grid one">
+        <fieldset class="card">
+          <legend>Volume Combustível <span class="tag">30%</span></legend>
+          <div class="radio-group" data-faixa-config="pctFaixa">
+            <label class="radio"><input type="radio" name="urb_vol_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="urb_vol_faixa" value="1" /> Meta 1</label>
+            <label class="radio"><input type="radio" name="urb_vol_faixa" value="2" /> Meta 2</label>
+            <label class="radio"><input type="radio" name="urb_vol_faixa" value="3" /> Meta 3</label>
+          </div>
+          <div class="seg-out" id="out_urb_vol"></div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Faturamento Centro Automotivo <span class="tag">20%</span></legend>
+          <div class="radio-group" data-faixa-config="pctFaixa">
+            <label class="radio"><input type="radio" name="urb_ca_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="urb_ca_faixa" value="1" /> Meta 1</label>
+            <label class="radio"><input type="radio" name="urb_ca_faixa" value="2" /> Meta 2</label>
+            <label class="radio"><input type="radio" name="urb_ca_faixa" value="3" /> Meta 3</label>
+          </div>
+          <div class="seg-out" id="out_urb_ca"></div>
+        </fieldset>
+      </div>
+
+      <div class="grid one">
+        <fieldset class="card">
+          <legend>Lavacar <span class="tag">20%</span></legend>
+          <div class="radio-group" data-faixa-config="pctFaixa">
+            <label class="radio"><input type="radio" name="urb_lav_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="urb_lav_faixa" value="1" /> Meta 1</label>
+            <label class="radio"><input type="radio" name="urb_lav_faixa" value="2" /> Meta 2</label>
+            <label class="radio"><input type="radio" name="urb_lav_faixa" value="3" /> Meta 3</label>
+          </div>
+          <div class="seg-out" id="out_urb_lav"></div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Turnover <span class="tag">10%</span></legend>
+          <label>Bateu meta Turnover?
+            <select id="urb_turn">
+              <option value="nao">Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </label>
+          <div class="seg-out" id="out_urb_turn"></div>
+        </fieldset>
+      </div>
+
+      <fieldset class="card">
+        <legend>MIX Combustível <span class="tag">20%</span></legend>
+        <div class="radio-group">
+          <label class="radio"><input type="radio" name="urb_mix_faixa" value="0" checked /> Não bati meta</label>
+          <label class="radio"><input type="radio" name="urb_mix_faixa" value="1" /> Gatilho 1 (30%)</label>
+          <label class="radio"><input type="radio" name="urb_mix_faixa" value="2" /> Gatilho 2 (35%)</label>
+          <label class="radio"><input type="radio" name="urb_mix_faixa" value="3" /> Gatilho 3 (45%)</label>
+        </div>
+        <div class="seg-out" id="out_urb_mix"></div>
+      </fieldset>
+    </section>
+
+    <!-- ===================== FRENTISTA ===================== -->
+    <section class="role-section" data-role="frentista">
+      <div class="section-head">
+        <h2>Frentista</h2>
+      </div>
+
+      <fieldset class="card">
+        <legend>Tipo de unidade</legend>
+        <div class="radio-group">
+          <label class="radio"><input type="radio" name="fr_tipo" value="rodoviario" checked /> Rodoviário</label>
+          <label class="radio"><input type="radio" name="fr_tipo" value="urbano" /> Urbano</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>MIX (R$/litro aditivado)</legend>
+
+        <label class="mix-unidade">
+          MIX da unidade (%)
+          <input type="number" id="fr_mix_unidade" min="0" max="100" step="0.01" value="0" />
+        </label>
+        <p class="hint">Se maior ou igual 30%, os volumes abaixo ficam habilitados.</p>
+
+        <div class="grid two">
+          <label>Volume etanol comum (L)<input type="number" id="fr_vol_et_comum" value="0" step="1" /></label>
+          <label>Volume etanol aditivado (L)<input type="number" id="fr_vol_et_adit" value="0" step="1" /></label>
+          <label>Volume gasolina comum (L)<input type="number" id="fr_vol_ga_comum" value="0" step="1" /></label>
+          <label>Volume gasolina aditivada (L)<input type="number" id="fr_vol_ga_adit" value="0" step="1" /></label>
+        </div>
+
+        <div id="fr_tipo_mix_display" class="tipo-mix-display">
+          <span class="tipo-mix-badge indefinido">Tipo de MIX: —</span>
+        </div>
+
+        <div class="seg-out" id="out_fr_mix"></div>
+      </fieldset>
+
+      <div class="grid one">
+        <fieldset class="card rod-only" data-only="rodoviario">
+          <legend>Balde Lubrificante 20L (apenas Rodoviário)</legend>
+          <label>Valor total vendido (R$)
+            <input type="number" id="fr_lub_ca" value="0" step="0.01" />
+          </label>
+          <label>Quantidade de baldes vendidos
+            <input type="number" id="fr_lub_qtd" value="0" step="1" />
+          </label>
+          <p class="hint">5–9 baldes → R$ 5,00/balde &nbsp;|&nbsp; ≥ 10 baldes → R$ 10,00/balde</p>
+          <div class="seg-out" id="out_fr_lub"></div>
+        </fieldset>
+      </div>
+
+      <div class="grid one">
+        <fieldset class="card">
+          <legend>Centro Automotivo</legend>
+          <div class="grid one">
+            <label>Faturado CA (R$)<input type="number" id="fr_ca_fat" value="0" step="0.01" /></label>
+            <label>Faturado Truck Shop (R$)<input type="number" id="fr_truck_fat" value="0" step="0.01" /></label>
+          </div>
+          <div class="radio-group" data-faixa-config="pctFaixaFrentista">
+            <label class="radio"><input type="radio" name="fr_ca_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="fr_ca_faixa" value="1" /> Meta 1</label>
+            <label class="radio"><input type="radio" name="fr_ca_faixa" value="2" /> Meta 2</label>
+            <label class="radio"><input type="radio" name="fr_ca_faixa" value="3" /> Meta 3</label>
+          </div>
+          <div class="seg-out" id="out_fr_ca"></div>
+        </fieldset>
+
+        <fieldset class="card">
+          <legend>Truck Shop</legend>
+          <p class="hint">Calculado sobre o campo <strong>Faturado Truck Shop</strong> do bloco ao lado. Meta: R$ 600 mínimos somando CA + Truck Shop.</p>
+          <div class="radio-group" data-faixa-config="pctFaixaFrentista">
+            <label class="radio"><input type="radio" name="fr_truck_faixa" value="0" checked /> Não bati meta</label>
+            <label class="radio"><input type="radio" name="fr_truck_faixa" value="1" /> Meta 1</label>
+            <label class="radio"><input type="radio" name="fr_truck_faixa" value="2" /> Meta 2</label>
+            <label class="radio"><input type="radio" name="fr_truck_faixa" value="3" /> Meta 3</label>
+          </div>
+          <div class="seg-out" id="out_fr_truck"></div>
+        </fieldset>
+      </div>
+
+      <div class="grid one">
+        <fieldset class="card lavacar-card">
+          <legend>Lavacar</legend>
+
+          <div class="lavacar-toolbar">
+            <button type="button" class="btn ghost btn-info-pop" id="fr_lav_info" aria-haspopup="dialog" aria-expanded="false">Tipos de lavagens</button>
+            <div class="popover" id="fr_lav_popover" role="dialog" aria-label="Tipos de lavagem" hidden>
+              <h4>Tipos de lavagem</h4>
+              <table class="lav-tipos-tabela">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Descrição</th>
+                    <th>Tipo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>29579</td><td>LAVAGEM PROGRAMA 1</td><td><span class="lav-tipo-badge">lavagem 1</span></td></tr>
+                  <tr><td>453975</td><td>SERVICO DE LAVAGEM PROGRAMA 1</td><td><span class="lav-tipo-badge">lavagem 1</span></td></tr>
+                  <tr class="lav-group-start"><td>29580</td><td>LAVAGEM PROGRAMA 2</td><td><span class="lav-tipo-badge">lavagem 2</span></td></tr>
+                  <tr><td>453976</td><td>SERVICO DE LAVAGEM PROGRAMA 2</td><td><span class="lav-tipo-badge">lavagem 2</span></td></tr>
+                  <tr class="lav-group-start"><td>29581</td><td>LAVAGEM PROGRAMA 3</td><td><span class="lav-tipo-badge">lavagem 3</span></td></tr>
+                  <tr><td>453977</td><td>SERVICO DE LAVAGEM PROGRAMA 3</td><td><span class="lav-tipo-badge">lavagem 3</span></td></tr>
+                  <tr class="lav-group-start"><td>29582</td><td>LAVAGEM PROGRAMA 4</td><td><span class="lav-tipo-badge">lavagem 4</span></td></tr>
+                  <tr><td>453978</td><td>SERVICO DE LAVAGEM PROGRAMA 4</td><td><span class="lav-tipo-badge">lavagem 4</span></td></tr>
+                  <tr><td>29583</td><td>LAVAGEM PROGRAMA 5</td><td><span class="lav-tipo-badge">lavagem 4</span></td></tr>
+                  <tr><td>454323</td><td>SERVICO DE LAVAGEM PROGRAMA 5</td><td><span class="lav-tipo-badge">lavagem 4</span></td></tr>
+                  <tr><td>29584</td><td>LAVAGEM PROGRAMA 6</td><td><span class="lav-tipo-badge">lavagem 4</span></td></tr>
+                  <tr><td>454324</td><td>SERVICO DE LAVAGEM PROGRAMA 6</td><td><span class="lav-tipo-badge">lavagem 4</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lav-types">
+            <label>Tipo 1 (R$ 1,00)<input type="number" id="fr_lav_t1" value="0" step="1" min="0" /></label>
+            <label>Tipo 2 (R$ 2,50)<input type="number" id="fr_lav_t2" value="0" step="1" min="0" /></label>
+            <label>Tipo 3 (R$ 3,50)<input type="number" id="fr_lav_t3" value="0" step="1" min="0" /></label>
+            <label>Tipo 4 (R$ 4,50)<input type="number" id="fr_lav_t4" value="0" step="1" min="0" /></label>
+          </div>
+
+          <p class="hint">Meta: mínimo de 20 lavagens no total (somando todos os tipos). Remuneração: tipo 1 = R$ 1,00 · tipo 2 = R$ 2,50 · tipo 3 = R$ 3,50 · tipo 4 = R$ 4,50 por unidade.</p>
+          <div class="seg-out" id="out_fr_lav"></div>
+        </fieldset>
+
+        <fieldset class="card rod-only" data-only="rodoviario">
+          <legend>Arla (apenas Rodoviário)</legend>
+          <label>Volume de Arla granel vendido (L)
+            <input type="number" id="fr_arla_vol" value="0" step="1" />
+          </label>
+          <p class="hint">≥ 1.000 L → R$ 0,10 por litro.</p>
+          <div class="seg-out" id="out_fr_arla"></div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- ===================== ATENDENTE DE CAIXA ===================== -->
+    <section class="role-section" data-role="caixa">
+      <div class="section-head">
+        <h2>Atendente de Caixa</h2>
+      </div>
+
+      <fieldset class="card">
+        <legend>Metas de Faturamento Conveniência</legend>
+        <div class="radio-group" data-faixa-config="valoresCaixa">
+          <label class="radio"><input type="radio" name="cx_faixa" value="0" checked /> Não bati meta</label>
+          <label class="radio"><input type="radio" name="cx_faixa" value="1" /> Meta 1</label>
+          <label class="radio"><input type="radio" name="cx_faixa" value="2" /> Meta 2</label>
+          <label class="radio"><input type="radio" name="cx_faixa" value="3" /> Meta 3</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>Perda de Conveniência</legend>
+        <label>Coeficiente de perda (%)
+          <input type="number" id="cx_perda" step="0.01" />
+        </label>
+        <p class="hint">
+          &gt; 5% zera o abono &nbsp;|&nbsp; &gt; 1% e ≤ 5% perde 50% &nbsp;|&nbsp;
+          ≤ 0,99% não perde &nbsp;|&nbsp; &lt; 0,6% ganha + R$ 100 (com inventário)
+        </p>
+        <div class="seg-out" id="out_cx"></div>
+      </fieldset>
+    </section>
+
+    <!-- ===================== SUPERVISOR / GERENTE DE LOJA ===================== -->
+    <section class="role-section" data-role="gerente-loja">
+      <div class="section-head">
+        <h2>Supervisor / Gerente de Loja</h2>
+      </div>
+
+      <fieldset class="card">
+        <legend>Metas de Faturamento Conveniência</legend>
+        <div class="radio-group" data-faixa-config="valoresGerenteLoja">
+          <label class="radio"><input type="radio" name="gl_faixa" value="0" checked /> Não bati meta</label>
+          <label class="radio"><input type="radio" name="gl_faixa" value="1" /> Meta 1</label>
+          <label class="radio"><input type="radio" name="gl_faixa" value="2" /> Meta 2</label>
+          <label class="radio"><input type="radio" name="gl_faixa" value="3" /> Meta 3</label>
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
+        <legend>Perda de Conveniência</legend>
+        <label>Coeficiente de perda (%)
+          <input type="number" id="gl_perda" step="0.01" />
+        </label>
+        <p class="hint">
+          &gt; 5% zera o abono &nbsp;|&nbsp; &gt; 1% e ≤ 5% perde 50% &nbsp;|&nbsp;
+          ≤ 0,99% não perde &nbsp;|&nbsp; &lt; 0,6% ganha + R$ 100 (com inventário)
+        </p>
+        <div class="seg-out" id="out_gl"></div>
+      </fieldset>
+    </section>
+
+  </main>
+
+  <aside class="result-panel" id="resultPanel">
+    <h3 id="resultTitle">Resultado da Comissão</h3>
+    <div id="resultList" class="result-list"></div>
+    <div class="result-totals">
+      <div class="row"><span>Salário base</span><strong id="tot_salario">R$ 0,00</strong></div>
+      <div class="row"><span>Total bruto</span><strong id="tot_bruto">R$ 0,00</strong></div>
+      <div class="row penalty"><span>Penalidade NPS</span><strong id="tot_pen">R$ 0,00</strong></div>
+      <div class="row final"><span>Total líquido</span><strong id="tot_liq">R$ 0,00</strong></div>
+    </div>
+    <div id="alerts" class="alerts"></div>
+    <div class="actions">
+      <button id="btnLimpar" type="button" class="btn ghost">Limpar</button>
+    </div>
+  </aside>
+
+  <script src="parametros.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
